@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Similar Figures – Mr. McLean Math</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    :root {
+      --bg: #f5f5f5;
+      --fg: #222;
+      --accent: #2b7cff;
+      --accent-soft: #e2ecff;
+      --error: #c62828;
+      --success: #2e7d32;
+      --panel: #ffffff;
+    }
+    body.high-contrast {
+      --bg: #000;
+      --fg: #fff;
+      --accent: #ff9800;
+      --accent-soft: #333;
+      --panel: #111;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+    }
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 12px;
+      font-size: 1.8rem;
+    }
+    .top-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .control-group {
+      background: var(--panel);
+      border-radius: 8px;
+      padding: 6px 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.9rem;
+    }
+    select, input[type="checkbox"] {
+      font-size: 0.9rem;
+    }
+
+    .difficulty-bar {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 4px 0 12px;
+      flex-wrap: wrap;
+    }
+    .difficulty-btn {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      background: #ddd;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+    .difficulty-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .modes-bar {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 4px 0 10px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      background: #ddd;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .main-layout {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    #diagramContainer {
+      flex: 1 1 320px;
+      min-width: 280px;
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+    }
+    #diagramContainer svg {
+      width: 100%;
+      height: auto;
+      max-height: 320px;
+      display: block;
+    }
+    #questionPanel {
+      flex: 1 1 320px;
+      min-width: 280px;
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    #promptText {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    #answerInput {
+      font-size: 1.2rem;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid #aaa;
+      width: 100%;
+    }
+    .buttons-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+    button {
+      font-size: 1rem;
+      padding: 6px 14px;
+      border-radius: 8px;
+      border: none;
+      cursor: pointer;
+    }
+    #submitBtn {
+      background: var(--accent);
+      color: #fff;
+    }
+    #nextBtn {
+      background: #bbb;
+      color: #000;
+    }
+    #nextBtn.enabled {
+      background: #4caf50;
+      color: #fff;
+    }
+    #summaryBtn {
+      background: #eee;
+    }
+    #feedbackPanel {
+      margin-top: 6px;
+      min-height: 40px;
+      font-size: 0.95rem;
+      border-radius: 8px;
+      padding: 6px 8px;
+      background: var(--accent-soft);
+    }
+    #feedbackText.success {
+      color: var(--success);
+      font-weight: 600;
+    }
+    #feedbackText.error {
+      color: var(--error);
+      font-weight: 600;
+    }
+    #showStepsBtn {
+      background: transparent;
+      color: var(--accent);
+      padding: 0;
+      border-radius: 0;
+      text-decoration: underline;
+      font-size: 0.9rem;
+    }
+    #stepsText {
+      font-size: 0.85rem;
+      margin-top: 4px;
+      white-space: pre-wrap;
+    }
+
+    #scorePanel {
+      margin-top: 12px;
+      background: var(--panel);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: space-between;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+      font-size: 0.9rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #eee;
+      font-size: 0.75rem;
+      margin-right: 4px;
+    }
+
+    #summaryPanel {
+      margin-top: 10px;
+      background: var(--panel);
+      border-radius: 10px;
+      padding: 10px;
+      display: none;
+      font-size: 0.9rem;
+      max-height: 340px;
+      overflow-y: auto;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+    }
+    .incorrect-item {
+      margin-bottom: 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #ddd;
+    }
+    .incorrect-item:last-child {
+      border-bottom: none;
+    }
+
+    #worksheetMode {
+      display: none;
+      background: var(--panel);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+      margin-top: 8px;
+    }
+    .worksheet-header {
+      font-weight: 600;
+      margin-bottom: 8px;
+      text-align: center;
+      font-size: 1.1rem;
+    }
+    .worksheet-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .worksheet-question {
+      border-bottom: 1px solid #ccc;
+      padding: 12px 0;
+      margin-bottom: 6px;
+    }
+    .worksheet-diagram {
+      max-width: 260px;
+      margin-bottom: 4px;
+    }
+    .worksheet-line {
+      height: 28px;
+      border-bottom: 1px solid #555;
+      margin-top: 6px;
+      margin-right: 10%;
+    }
+    .worksheet-answer {
+      display: none;
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    #devPanel {
+      margin-top: 12px;
+      padding: 8px;
+      border-radius: 8px;
+      background: #212121;
+      color: #e0e0e0;
+      font-family: "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      display: none;
+      white-space: pre-wrap;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 0.85rem;
+      margin: 16px 0 8px;
+      color: #666;
+    }
+
+    @media (max-width: 720px) {
+      #diagramContainer svg {
+        max-height: 260px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h1>Similar Figures – Missing Side & Parallel Lines</h1>
+
+  <div class="top-controls">
+    <div class="control-group">
+      <label for="modeSelect"><strong>Mode:</strong></label>
+      <select id="modeSelect">
+        <option value="missing">Find the Missing Side</option>
+        <option value="parallel">Parallel Lines in Triangles</option>
+      </select>
+    </div>
+    <div class="control-group">
+      <label><input type="checkbox" id="timerToggle"> Timer</label>
+      <select id="timerDuration">
+        <option value="30">30 s</option>
+        <option value="60" selected>60 s</option>
+        <option value="90">90 s</option>
+        <option value="120">120 s</option>
+      </select>
+      <span id="timerDisplay"></span>
+    </div>
+    <div class="control-group">
+      <label><input type="checkbox" id="soundToggle" checked> Sound</label>
+    </div>
+    <div class="control-group">
+      <label><input type="checkbox" id="contrastToggle"> High contrast</label>
+    </div>
+  </div>
+
+  <div class="difficulty-bar">
+    <button class="difficulty-btn active" data-diff="easy" id="easyBtn">🟢 Easy</button>
+    <button class="difficulty-btn" data-diff="medium" id="mediumBtn">🟡 Medium</button>
+    <button class="difficulty-btn" data-diff="hard" id="hardBtn">🔴 Hard</button>
+    <button class="difficulty-btn" data-diff="random" id="randomBtn">🎲 Random</button>
+  </div>
+
+  <div class="modes-bar">
+    <button class="tab-btn active" id="gameTab">Game mode</button>
+    <button class="tab-btn" id="worksheetTab">Worksheet mode</button>
+  </div>
+
+  <div id="gameMode">
+    <div class="main-layout">
+      <div id="diagramContainer" aria-label="Similarity diagram">
+        <!-- SVG injected here -->
+      </div>
+      <div id="questionPanel">
+        <div id="promptText">Loading question…</div>
+        <input id="answerInput" type="text" autocomplete="off" aria-label="Your answer">
+        <div class="buttons-row">
+          <button id="submitBtn">Submit</button>
+          <button id="nextBtn" disabled>Next</button>
+          <button id="summaryBtn" type="button">Summary</button>
+        </div>
+        <div id="feedbackPanel" aria-live="polite">
+          <div id="feedbackText"></div>
+          <button id="showStepsBtn" style="display:none;">Show steps</button>
+          <div id="stepsText"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="scorePanel">
+      <div><span class="badge">Score</span><span id="scoreValue">0</span></div>
+      <div><span class="badge">Streak</span><span id="streakValue">0</span> (Best: <span id="bestStreakValue">0</span>)</div>
+      <div><span class="badge">Attempts</span><span id="attemptsValue">0</span></div>
+      <div><span class="badge">Correct</span><span id="correctValue">0</span></div>
+      <div><span class="badge">Accuracy</span><span id="accuracyValue">0%</span></div>
+    </div>
+
+    <div id="summaryPanel">
+      <strong>Session summary</strong>
+      <div id="summaryText" style="margin:6px 0;"></div>
+      <details>
+        <summary>Incorrect questions</summary>
+        <div id="incorrectList"></div>
+      </details>
+    </div>
+  </div>
+
+  <div id="worksheetMode">
+    <div class="worksheet-header">Similar Figures – Worksheet</div>
+    <div class="worksheet-controls">
+      <span>Create:</span>
+      <button class="ws-generate-btn" data-count="5">5 questions</button>
+      <button class="ws-generate-btn" data-count="10">10 questions</button>
+      <button class="ws-generate-btn" data-count="15">15 questions</button>
+      <button id="wsRevealBtn">Reveal answers</button>
+      <button id="wsHideBtn">Hide answers</button>
+    </div>
+    <div id="worksheetContainer"></div>
+  </div>
+
+  <div id="devPanel"></div>
+
+  <div class="footer">
+    Created by Mr. McLean Math.
+  </div>
+</div>
+
+<script>
+(function() {
+  // ---------- Utility ----------
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+  function choice(arr) {
+    return arr[randInt(0, arr.length - 1)];
+  }
+  function toNumber(value) {
+    if (typeof value === "number") return value;
+    if (value === null || value === undefined) return null;
+    let str = String(value).trim();
+    if (!str) return null;
+    str = str.replace(/\s+/g, "").replace(",", ".");
+    const n = parseFloat(str);
+    return isNaN(n) ? null : n;
+  }
+  function roundTo(n, decimals) {
+    const factor = Math.pow(10, decimals);
+    return Math.round(n * factor) / factor;
+  }
+  function formatNumber(n) {
+    const neg = n < 0;
+    n = Math.abs(n);
+    n = roundTo(n, 2);
+    let str = String(n);
+    const parts = str.split(".");
+    let intPart = parts[0];
+    const decPart = parts.length > 1 ? parts[1] : "";
+    const rgx = /(\d+)(\d{3})/;
+    while (rgx.test(intPart)) {
+      intPart = intPart.replace(rgx, "$1" + " " + "$2");
+    }
+    const joined = decPart ? intPart + "." + decPart : intPart;
+    return neg ? "-" + joined : joined;
+  }
+  function approxEqual(a, b, tol) {
+    return Math.abs(a - b) <= tol;
+  }
+
+  // ---------- Sound ----------
+  let audioCtx = null;
+  function beep(type) {
+    if (!document.getElementById("soundToggle").checked) return;
+    if (!window.AudioContext && !window.webkitAudioContext) return;
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new Ctx();
+    }
+    const duration = type === "correct" ? 0.12 : 0.22;
+    const freq = type === "correct" ? 880 : 220;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.value = freq;
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    const now = audioCtx.currentTime;
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(0.3, now + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  // ---------- Problem generation ----------
+
+  function randomScaleFactor(diff) {
+    let pairs;
+    if (diff === "easy") {
+      pairs = [[2,1],[3,1],[4,1],[1,2]];
+    } else if (diff === "medium") {
+      pairs = [[3,2],[4,3],[5,3],[2,1],[3,1],[1,2]];
+    } else {
+      pairs = [[3,2],[4,3],[5,3],[5,2],[7,4]];
+    }
+    return choice(pairs);
+  }
+
+  function buildSVG(diagram, mode, smallVersion) {
+    const width = 320;
+    const height = 220;
+    const labelSize = smallVersion ? 9 : 11;
+    const stroke = "#000";
+    const fillLeft = "#b3e5fc";
+    const fillRight = "#c5e1a5";
+
+    function txt(x, y, text, align) {
+      if (!text) return "";
+      const anchor = align || "middle";
+      return '<text x="' + x + '" y="' + y +
+        '" font-size="' + labelSize + '" text-anchor="' + anchor +
+        '" fill="#000">' + text + '</text>';
+    }
+
+    let svgBody = '<rect x="0" y="0" width="' + width + '" height="' + height +
+      '" fill="#fafafa" stroke="none"/>';
+
+    if (diagram.type === "rectPair") {
+      // Left rectangle
+      svgBody += '<rect x="40" y="70" width="80" height="80" fill="'+fillLeft+
+        '" stroke="'+stroke+'" stroke-width="2"/>';
+      // Right rectangle moved further right to avoid label overlap
+      svgBody += '<rect x="210" y="60" width="80" height="100" fill="'+fillRight+
+        '" stroke="'+stroke+'" stroke-width="2"/>';
+
+      const L = diagram.labels;
+      // left rectangle labels
+      svgBody += txt(80, 65, L.leftTop, "middle");
+      svgBody += txt(30, 110, L.leftLeft, "end");
+      svgBody += txt(80, 165, L.leftBottom, "middle");
+      svgBody += txt(130, 110, L.leftRight, "start");
+      // right rectangle labels
+      svgBody += txt(250, 55, L.rightTop, "middle");
+      svgBody += txt(200, 115, L.rightLeft, "end");
+      svgBody += txt(250, 170, L.rightBottom, "middle");
+      svgBody += txt(300, 115, L.rightRight, "start");
+      svgBody += txt(20, 35, "(cm)", "start");
+    } else if (diagram.type === "triPair") {
+      // Left triangle
+      svgBody += '<polygon points="60,170 140,170 90,70" fill="'+fillLeft+
+        '" stroke="'+stroke+'" stroke-width="2"/>';
+      // Right triangle
+      svgBody += '<polygon points="200,180 300,180 240,60" fill="'+fillRight+
+        '" stroke="'+stroke+'" stroke-width="2"/>';
+
+      const L = diagram.labels;
+      svgBody += txt(100, 185, L.leftBase, "middle");
+      svgBody += txt(50, 130, L.leftLeft, "end");
+      svgBody += txt(140, 130, L.leftRight, "start");
+
+      svgBody += txt(250, 195, L.rightBase, "middle");
+      svgBody += txt(195, 135, L.rightLeft, "end");
+      svgBody += txt(295, 135, L.rightRight, "start");
+
+      svgBody += txt(20, 35, "(cm)", "start");
+    } else if (diagram.type === "parallelTri") {
+      // Big triangle ABC
+      svgBody += '<polygon points="60,180 280,180 170,40" fill="'+fillRight+
+        '" stroke="'+stroke+'" stroke-width="2"/>';
+      // Parallel segment DE only
+      svgBody += '<line x1="100" y1="140" x2="240" y2="140" stroke="'+stroke+
+        '" stroke-width="2"/>';
+
+      const L = diagram.labels;
+      // Left side labels: AB (whole), AD (upper), DB (lower)
+      if (L.AB) svgBody += txt(45, 145, L.AB, "end");
+      if (L.AD) svgBody += txt(95, 115, L.AD, "end");
+      if (L.DB) svgBody += txt(95, 175, L.DB, "end");
+      // Right side labels: AC (whole), AE (upper), EC (lower)
+      if (L.AC) svgBody += txt(295, 145, L.AC, "start");
+      if (L.AE) svgBody += txt(245, 115, L.AE, "start");
+      if (L.EC) svgBody += txt(245, 175, L.EC, "start");
+      // Bases
+      if (L.BC) svgBody += txt(170, 195, L.BC, "middle");
+      if (L.DE) svgBody += txt(170, 135, L.DE, "middle");
+      // Parallel note + units
+      svgBody += txt(170, 25, "DE ∥ BC", "middle");
+      svgBody += txt(20, 35, "(cm)", "start");
+    }
+
+    return '<svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Similarity diagram">'+
+      svgBody + '</svg>';
+  }
+
+  // Mode A – Missing side
+  function generateMissingSideProblem(diff) {
+    let useRect = Math.random() < 0.5;
+    if (diff === "easy") useRect = Math.random() < 0.6;
+    else if (diff === "hard") useRect = Math.random() < 0.4;
+
+    if (useRect) return generateRectPairProblem(diff);
+    return generateTriPairProblem(diff);
+  }
+
+  function generateRectPairProblem(diff) {
+    const sf = randomScaleFactor(diff);
+    const num = sf[0], den = sf[1];
+
+    const a = randInt(2, 8) * den;
+    const b = randInt(2, 6) * den;
+
+    const k = num / den;
+    const bigA = a * k;
+    const bigB = b * k;
+
+    const fromBigToSmall = (diff !== "easy") && (Math.random() < 0.4);
+
+    const labels = {
+      leftTop: "", leftBottom: "", leftLeft: "", leftRight: "",
+      rightTop: "", rightBottom: "", rightLeft: "", rightRight: ""
+    };
+    let correct, steps, description;
+
+    if (!fromBigToSmall) {
+      const which = choice(["widthBig","heightBig"]);
+      if (which === "widthBig") {
+        labels.leftTop = formatNumber(a) + " cm";
+        labels.leftBottom = labels.leftTop;
+        labels.leftLeft = formatNumber(b) + " cm";
+        labels.leftRight = labels.leftLeft;
+
+        labels.rightTop = "x cm";
+        labels.rightBottom = "x cm";
+        labels.rightLeft = formatNumber(bigB) + " cm";
+        labels.rightRight = labels.rightLeft;
+
+        correct = bigA;
+        steps = "The rectangles are similar.\n" +
+          "Scale factor from left to right: " + formatNumber(bigB) +
+          " ÷ " + formatNumber(b) + " = " + formatNumber(k) + ".\n" +
+          "So the longer side on the right is x = " + formatNumber(a) +
+          " × " + formatNumber(k) + " = " + formatNumber(bigA) + " cm.";
+        description = "Similar rectangles: find the long side of the larger rectangle.";
+      } else {
+        labels.leftTop = formatNumber(a) + " cm";
+        labels.leftBottom = labels.leftTop;
+        labels.leftLeft = formatNumber(b) + " cm";
+        labels.leftRight = labels.leftLeft;
+
+        labels.rightTop = formatNumber(bigA) + " cm";
+        labels.rightBottom = labels.rightTop;
+        labels.rightLeft = "x cm";
+        labels.rightRight = "x cm";
+
+        correct = bigB;
+        steps = "The rectangles are similar.\n" +
+          "Scale factor from left to right: " + formatNumber(bigA) +
+          " ÷ " + formatNumber(a) + " = " + formatNumber(k) + ".\n" +
+          "So the short side on the right is x = " + formatNumber(b) +
+          " × " + formatNumber(k) + " = " + formatNumber(bigB) + " cm.";
+        description = "Similar rectangles: find the short side of the larger rectangle.";
+      }
+    } else {
+      const which = choice(["widthSmall","heightSmall"]);
+      if (which === "widthSmall") {
+        labels.leftTop = "x cm";
+        labels.leftBottom = "x cm";
+        labels.leftLeft = formatNumber(b) + " cm";
+        labels.leftRight = labels.leftLeft;
+
+        labels.rightTop = formatNumber(bigA) + " cm";
+        labels.rightBottom = labels.rightTop;
+        labels.rightLeft = formatNumber(bigB) + " cm";
+        labels.rightRight = labels.rightLeft;
+
+        correct = a;
+        steps = "The rectangles are similar.\n" +
+          "The left rectangle is smaller, so its sides are 1/" + formatNumber(k) +
+          " of the right rectangle.\n" +
+          "From right to left, scale factor is " +
+          formatNumber(a) + " ÷ " + formatNumber(bigA) +
+          " = " + formatNumber(1/k) + ".\n" +
+          "So x = " + formatNumber(bigA) + " × " + formatNumber(1/k) +
+          " = " + formatNumber(a) + " cm.";
+        description = "Similar rectangles: find the width of the smaller rectangle.";
+      } else {
+        labels.leftTop = formatNumber(a) + " cm";
+        labels.leftBottom = labels.leftTop;
+        labels.leftLeft = "x cm";
+        labels.leftRight = "x cm";
+
+        labels.rightTop = formatNumber(bigA) + " cm";
+        labels.rightBottom = labels.rightTop;
+        labels.rightLeft = formatNumber(bigB) + " cm";
+        labels.rightRight = labels.rightLeft;
+
+        correct = b;
+        steps = "The rectangles are similar.\n" +
+          "From right to left, scale factor is " +
+          formatNumber(b) + " ÷ " + formatNumber(bigB) +
+          " = " + formatNumber(1/k) + ".\n" +
+          "So x = " + formatNumber(bigB) + " × " + formatNumber(1/k) +
+          " = " + formatNumber(b) + " cm.";
+        description = "Similar rectangles: find the height of the smaller rectangle.";
+      }
+    }
+
+    return {
+      mode: "missing",
+      difficulty: diff,
+      prompt: "The rectangles are similar. Calculate the length of side x.",
+      correctAnswer: roundTo(correct, 2),
+      steps: steps,
+      description: description,
+      diagram: { type: "rectPair", labels: labels }
+    };
+  }
+
+  function generateTriPairProblem(diff) {
+    const sf = randomScaleFactor(diff);
+    const num = sf[0], den = sf[1];
+
+    const baseSmall = randInt(4, 10) * den;
+    const sideSmall = randInt(4, 10) * den;
+    const k = num / den;
+    const baseBig = baseSmall * k;
+    const sideBig = sideSmall * k;
+
+    const fromBigToSmall = (diff !== "easy") && (Math.random() < 0.4);
+
+    const L = {
+      leftBase:"",leftLeft:"",leftRight:"",
+      rightBase:"",rightLeft:"",rightRight:""
+    };
+    let correct, steps, description;
+
+    if (!fromBigToSmall) {
+      const which = choice(["baseBig","sideBig"]);
+      if (which === "baseBig") {
+        L.leftBase = formatNumber(baseSmall) + " cm";
+        L.leftLeft = formatNumber(sideSmall) + " cm";
+        L.leftRight = "";
+        L.rightBase = "x cm";
+        L.rightLeft = formatNumber(sideBig) + " cm";
+        L.rightRight = "";
+
+        correct = baseBig;
+        steps = "The triangles are similar.\n" +
+          "Scale factor from left to right: " +
+          formatNumber(sideBig) + " ÷ " + formatNumber(sideSmall) +
+          " = " + formatNumber(k) + ".\n" +
+          "So x = " + formatNumber(baseSmall) + " × " + formatNumber(k) +
+          " = " + formatNumber(baseBig) + " cm.";
+        description = "Similar triangles: use scale factor to find the base of the larger triangle.";
+      } else {
+        L.leftBase = formatNumber(baseSmall) + " cm";
+        L.leftLeft = formatNumber(sideSmall) + " cm";
+        L.leftRight = "";
+        L.rightBase = formatNumber(baseBig) + " cm";
+        L.rightLeft = "x cm";
+        L.rightRight = "";
+
+        correct = sideBig;
+        steps = "The triangles are similar.\n" +
+          "Scale factor from left to right: " +
+          formatNumber(baseBig) + " ÷ " + formatNumber(baseSmall) +
+          " = " + formatNumber(k) + ".\n" +
+          "So x = " + formatNumber(sideSmall) + " × " + formatNumber(k) +
+          " = " + formatNumber(sideBig) + " cm.";
+        description = "Similar triangles: use base lengths to find the matching side.";
+      }
+    } else {
+      const which = choice(["baseSmall","sideSmall"]);
+      if (which === "baseSmall") {
+        L.leftBase = "x cm";
+        L.leftLeft = formatNumber(sideSmall) + " cm";
+        L.leftRight = "";
+        L.rightBase = formatNumber(baseBig) + " cm";
+        L.rightLeft = formatNumber(sideBig) + " cm";
+        L.rightRight = "";
+
+        correct = baseSmall;
+        steps = "The triangles are similar.\n" +
+          "Scale factor from right to left is " +
+          formatNumber(baseSmall) + " ÷ " + formatNumber(baseBig) +
+          " = " + formatNumber(1/k) + ".\n" +
+          "So x = " + formatNumber(baseBig) + " × " +
+          formatNumber(1/k) + " = " + formatNumber(baseSmall) + " cm.";
+        description = "Similar triangles: find the base of the smaller triangle.";
+      } else {
+        L.leftBase = formatNumber(baseSmall) + " cm";
+        L.leftLeft = "x cm";
+        L.leftRight = "";
+        L.rightBase = formatNumber(baseBig) + " cm";
+        L.rightLeft = formatNumber(sideBig) + " cm";
+        L.rightRight = "";
+
+        correct = sideSmall;
+        steps = "The triangles are similar.\n" +
+          "Scale factor from right to left is " +
+          formatNumber(sideSmall) + " ÷ " + formatNumber(sideBig) +
+          " = " + formatNumber(1/k) + ".\n" +
+          "So x = " + formatNumber(sideBig) + " × " +
+          formatNumber(1/k) + " = " + formatNumber(sideSmall) + " cm.";
+        description = "Similar triangles: find the side of the smaller triangle.";
+      }
+    }
+
+    return {
+      mode: "missing",
+      difficulty: diff,
+      prompt: "The triangles are similar. Calculate the length of side x.",
+      correctAnswer: roundTo(correct, 2),
+      steps: steps,
+      description: description,
+      diagram: { type: "triPair", labels: L }
+    };
+  }
+
+  // Mode B – Parallel lines in triangles
+  function generateParallelProblem(diff) {
+    let k;
+    if (diff === "easy") {
+      k = choice([2,3,4]);
+    } else if (diff === "medium") {
+      k = choice([2,3,4,5]);
+    } else {
+      k = choice([3,4,5]);
+    }
+
+    const AD = randInt(3, 8);
+    const AB = AD * k;
+
+    const AC = choice([10,12,14,15,16,18,20,21,24,25,28,30]);
+    const m = randInt(2,4);
+    const BC = m * AD;
+    const DE = BC * AD / AB;
+    const AE = AC / k;
+    const DB = AB - AD;
+    const EC = AC - AE;
+
+    const pattern = (diff === "hard") ? choice(["findBC","findAD","findAE"]) :
+                    choice(["findDE","findAE","findAD"]);
+
+    let correct, steps, prompt, description;
+    const L = { AB:"", AD:"", DB:"", AC:"", AE:"", EC:"", BC:"", DE:"" };
+
+    if (pattern === "findDE") {
+      L.AB = formatNumber(AB) + " cm";
+      L.AD = formatNumber(AD) + " cm";
+      L.DB = "";
+      L.AC = "";
+      L.AE = "";
+      L.EC = "";
+      L.BC = formatNumber(BC) + " cm";
+      L.DE = "x cm";
+
+      correct = DE;
+      prompt = "In the triangle, DE is parallel to BC. Calculate the length of segment x.";
+      steps = "DE is parallel to BC, so triangles ADE and ABC are similar.\n" +
+        "The left sides are in the same ratio:\n" +
+        "AD / AB = DE / BC.\n" +
+        "AD = " + formatNumber(AD) + " cm, AB = " + formatNumber(AB) +
+        " cm and BC = " + formatNumber(BC) + " cm.\n" +
+        "So DE = BC × AD / AB = " +
+        formatNumber(BC) + " × " + formatNumber(AD) + " ÷ " +
+        formatNumber(AB) + " = " + formatNumber(DE) + " cm.";
+      description = "Parallel lines in a triangle: find the length of DE.";
+    } else if (pattern === "findAE") {
+      L.AB = formatNumber(AB) + " cm";
+      L.AD = formatNumber(AD) + " cm";
+      L.DB = "";
+      L.AC = formatNumber(AC) + " cm";
+      L.AE = "x cm";
+      L.EC = "";
+      L.BC = "";
+      L.DE = formatNumber(DE) + " cm";
+
+      correct = AE;
+      prompt = "In the triangle, DE is parallel to BC. Calculate the length of segment x.";
+      steps = "DE ∥ BC so triangles ADE and ABC are similar.\n" +
+        "That means AD / AB = AE / AC.\n" +
+        "AD = " + formatNumber(AD) + " cm, AB = " +
+        formatNumber(AB) + " cm and AC = " +
+        formatNumber(AC) + " cm.\n" +
+        "So AE = AC × AD / AB = " +
+        formatNumber(AC) + " × " + formatNumber(AD) + " ÷ " +
+        formatNumber(AB) + " = " + formatNumber(AE) + " cm.";
+      description = "Parallel lines in a triangle: find AE using the top triangle theorem.";
+    } else if (pattern === "findAD") {
+      L.AB = formatNumber(AB) + " cm";
+      L.AD = "x cm";
+      L.DB = "";
+      L.AC = "";
+      L.AE = "";
+      L.EC = "";
+      L.BC = formatNumber(BC) + " cm";
+      L.DE = formatNumber(DE) + " cm";
+
+      correct = AD;
+      prompt = "In the triangle, DE is parallel to BC. Calculate the length of segment x.";
+      steps = "Triangles ADE and ABC are similar.\n" +
+        "So AD / AB = DE / BC.\n" +
+        "We know AB = " + formatNumber(AB) + " cm, DE = " +
+        formatNumber(DE) + " cm and BC = " +
+        formatNumber(BC) + " cm.\n" +
+        "So AD = AB × DE / BC = " +
+        formatNumber(AB) + " × " + formatNumber(DE) + " ÷ " +
+        formatNumber(BC) + " = " + formatNumber(AD) + " cm.";
+      description = "Parallel lines in a triangle: find AD on the left side.";
+    } else if (pattern === "findBC") {
+      L.AB = formatNumber(AB) + " cm";
+      L.AD = formatNumber(AD) + " cm";
+      L.DB = "";
+      L.AC = "";
+      L.AE = "";
+      L.EC = "";
+      L.BC = "x cm";
+      L.DE = formatNumber(DE) + " cm";
+
+      correct = BC;
+      prompt = "In the triangle, DE is parallel to BC. Calculate the length of segment x.";
+      steps = "DE ∥ BC, so AD / AB = DE / BC.\n" +
+        "AD = " + formatNumber(AD) + " cm, AB = " +
+        formatNumber(AB) + " cm and DE = " +
+        formatNumber(DE) + " cm.\n" +
+        "BC = DE × AB / AD = " +
+        formatNumber(DE) + " × " + formatNumber(AB) + " ÷ " +
+        formatNumber(AD) + " = " + formatNumber(BC) + " cm.";
+      description = "Parallel lines in a triangle: find BC using proportional sides.";
+    } else {
+      return generateParallelProblem(diff);
+    }
+
+    return {
+      mode: "parallel",
+      difficulty: diff,
+      prompt: prompt,
+      correctAnswer: roundTo(correct, 2),
+      steps: steps,
+      description: description,
+      diagram: { type: "parallelTri", labels: L }
+    };
+  }
+
+  function generateProblem() {
+    const modeSel = document.getElementById("modeSelect").value;
+    let diff = currentDifficulty;
+    if (diff === "random") {
+      const pool = ["easy","easy","medium","medium","hard"];
+      diff = choice(pool);
+    }
+    if (modeSel === "missing") {
+      return generateMissingSideProblem(diff);
+    }
+    return generateParallelProblem(diff);
+  }
+
+  // ---------- Game state ----------
+  const state = {
+    currentProblem: null,
+    answered: false,
+    lastCorrect: false,
+    score: 0,
+    streak: 0,
+    bestStreak: 0,
+    attempts: 0,
+    correct: 0,
+    incorrectList: [],
+    timerId: null,
+    timeLeft: 0
+  };
+
+  // ---------- DOM ----------
+  const diagramContainer = document.getElementById("diagramContainer");
+  const promptTextEl = document.getElementById("promptText");
+  const answerInput = document.getElementById("answerInput");
+  const submitBtn = document.getElementById("submitBtn");
+  const nextBtn = document.getElementById("nextBtn");
+  const feedbackText = document.getElementById("feedbackText");
+  const showStepsBtn = document.getElementById("showStepsBtn");
+  const stepsText = document.getElementById("stepsText");
+  const scoreValue = document.getElementById("scoreValue");
+  const streakValue = document.getElementById("streakValue");
+  const bestStreakValue = document.getElementById("bestStreakValue");
+  const attemptsValue = document.getElementById("attemptsValue");
+  const correctValue = document.getElementById("correctValue");
+  const accuracyValue = document.getElementById("accuracyValue");
+  const timerToggle = document.getElementById("timerToggle");
+  const timerDuration = document.getElementById("timerDuration");
+  const timerDisplay = document.getElementById("timerDisplay");
+  const summaryPanel = document.getElementById("summaryPanel");
+  const summaryBtn = document.getElementById("summaryBtn");
+  const summaryText = document.getElementById("summaryText");
+  const incorrectListEl = document.getElementById("incorrectList");
+  const contrastToggle = document.getElementById("contrastToggle");
+
+  const gameTab = document.getElementById("gameTab");
+  const worksheetTab = document.getElementById("worksheetTab");
+  const gameMode = document.getElementById("gameMode");
+  const worksheetMode = document.getElementById("worksheetMode");
+  const wsGenerateButtons = document.querySelectorAll(".ws-generate-btn");
+  const wsRevealBtn = document.getElementById("wsRevealBtn");
+  const wsHideBtn = document.getElementById("wsHideBtn");
+  const worksheetContainer = document.getElementById("worksheetContainer");
+  const devPanel = document.getElementById("devPanel");
+
+  const diffButtons = document.querySelectorAll(".difficulty-btn");
+  let currentDifficulty = "easy";
+
+  // ---------- Timer ----------
+  function clearTimer() {
+    if (state.timerId) {
+      clearInterval(state.timerId);
+      state.timerId = null;
+    }
+    timerDisplay.textContent = "";
+  }
+  function startTimer() {
+    clearTimer();
+    if (!timerToggle.checked) return;
+    const secs = parseInt(timerDuration.value, 10) || 60;
+    state.timeLeft = secs;
+    timerDisplay.textContent = "Time: " + state.timeLeft + " s";
+    state.timerId = setInterval(function() {
+      state.timeLeft -= 1;
+      if (state.timeLeft <= 0) {
+        timerDisplay.textContent = "Time: 0 s";
+        clearTimer();
+        if (!state.answered) handleTimeout();
+      } else {
+        timerDisplay.textContent = "Time: " + state.timeLeft + " s";
+      }
+    }, 1000);
+  }
+  function handleTimeout() {
+    state.answered = true;
+    state.lastCorrect = false;
+    state.attempts += 1;
+    const correctVal = state.currentProblem.correctAnswer;
+    const formatted = formatNumber(correctVal);
+    feedbackText.textContent = "Time's up. The correct answer is " + formatted + ".";
+    feedbackText.className = "error";
+    stepsText.textContent = "";
+    showStepsBtn.style.display = "inline";
+    beep("wrong");
+    state.incorrectList.push({
+      description: state.currentProblem.description,
+      mode: state.currentProblem.mode,
+      correctAnswer: formatted,
+      userAnswer: "(no answer – timed out)"
+    });
+    updateScore(false);
+    enableNext();
+  }
+
+  // ---------- Game flow ----------
+  function disableNext() {
+    nextBtn.disabled = true;
+    nextBtn.classList.remove("enabled");
+  }
+  function enableNext() {
+    nextBtn.disabled = false;
+    nextBtn.classList.add("enabled");
+  }
+
+  function loadNewProblem() {
+    const prob = generateProblem();
+    state.currentProblem = prob;
+    state.answered = false;
+    state.lastCorrect = false;
+
+    promptTextEl.textContent = prob.prompt;
+    diagramContainer.innerHTML = buildSVG(prob.diagram, prob.mode, false);
+    feedbackText.textContent = "";
+    feedbackText.className = "";
+    stepsText.textContent = "";
+    showStepsBtn.style.display = "none";
+    answerInput.value = "";
+    answerInput.disabled = false;
+    answerInput.focus();
+    disableNext();
+    clearTimer();
+    startTimer();
+  }
+
+  function updateScore(correct) {
+    if (correct) {
+      state.score += 10;
+      state.streak += 1;
+      state.bestStreak = Math.max(state.bestStreak, state.streak);
+      state.correct += 1;
+    } else {
+      state.streak = 0;
+    }
+    const acc = state.attempts > 0 ? Math.round((state.correct / state.attempts) * 100) : 0;
+    scoreValue.textContent = state.score;
+    streakValue.textContent = state.streak;
+    bestStreakValue.textContent = state.bestStreak;
+    attemptsValue.textContent = state.attempts;
+    correctValue.textContent = state.correct;
+    accuracyValue.textContent = acc + "%";
+  }
+
+  function handleSubmit() {
+    if (state.answered) return;
+    const val = toNumber(answerInput.value);
+    if (val === null) {
+      feedbackText.textContent = "Please enter a number.";
+      feedbackText.className = "error";
+      return;
+    }
+    state.answered = true;
+    clearTimer();
+    const correctVal = state.currentProblem.correctAnswer;
+    const formattedCorrect = formatNumber(correctVal);
+    state.attempts += 1;
+
+    if (approxEqual(val, correctVal, 0.05)) {
+      state.lastCorrect = true;
+      feedbackText.textContent = "Correct!";
+      feedbackText.className = "success";
+      stepsText.textContent = "";
+      showStepsBtn.style.display = "none";
+      beep("correct");
+      updateScore(true);
+    } else {
+      state.lastCorrect = false;
+      feedbackText.textContent = "Incorrect. The correct answer is " + formattedCorrect + ".";
+      feedbackText.className = "error";
+      stepsText.textContent = "";
+      showStepsBtn.style.display = "inline";
+      beep("wrong");
+      state.incorrectList.push({
+        description: state.currentProblem.description,
+        mode: state.currentProblem.mode,
+        correctAnswer: formattedCorrect,
+        userAnswer: formatNumber(roundTo(val, 2))
+      });
+      updateScore(false);
+    }
+    enableNext();
+  }
+
+  function showSteps() {
+    if (!state.currentProblem) return;
+    stepsText.textContent = state.currentProblem.steps;
+  }
+
+  function showSummary() {
+    summaryPanel.style.display = "block";
+    const acc = state.attempts > 0 ? Math.round((state.correct / state.attempts) * 100) : 0;
+    summaryText.textContent =
+      "Questions attempted: " + state.attempts +
+      " | Correct: " + state.correct +
+      " | Accuracy: " + acc + "% | Score: " + state.score +
+      " | Best streak: " + state.bestStreak;
+
+    if (state.incorrectList.length === 0) {
+      incorrectListEl.innerHTML = "<p>No incorrect questions so far.</p>";
+    } else {
+      const parts = state.incorrectList.map(function(item, i) {
+        return '<div class="incorrect-item">' +
+          "<strong>" + (i+1) + ".</strong> " + item.description + "<br>" +
+          "Mode: " + item.mode + "<br>" +
+          "Your answer: " + item.userAnswer + "<br>" +
+          "Correct answer: " + item.correctAnswer +
+          "</div>";
+      });
+      incorrectListEl.innerHTML = parts.join("");
+    }
+  }
+
+  // ---------- Worksheet ----------
+  function buildWorksheetQuestion(index, problem) {
+    const svg = buildSVG(problem.diagram, problem.mode, true)
+      .replace("<svg ", '<svg class="worksheet-diagram" ');
+    const qText = problem.prompt;
+    const unit = "cm";
+    const answerText = formatNumber(problem.correctAnswer) + " " + unit;
+
+    return '<div class="worksheet-question">' +
+      '<div><strong>' + index + '.</strong> ' + qText + '</div>' +
+      svg +
+      '<div class="worksheet-line"></div>' +
+      '<div class="worksheet-answer">Answer: ' + answerText + '</div>' +
+      '</div>';
+  }
+
+  function generateWorksheet(count) {
+    const items = [];
+    for (let i = 1; i <= count; i++) {
+      const prob = generateProblem();
+      items.push(buildWorksheetQuestion(i, prob));
+    }
+    worksheetContainer.innerHTML = items.join("");
+  }
+
+  function worksheetReveal(show) {
+    const answers = worksheetContainer.querySelectorAll(".worksheet-answer");
+    answers.forEach(function(a) {
+      a.style.display = show ? "block" : "none";
+    });
+  }
+
+  // ---------- Dev tests ----------
+  function runDevTests() {
+    const results = [];
+    function test(desc, fn) {
+      try {
+        const ok = fn();
+        results.push((ok ? "✔ " : "✖ ") + desc);
+      } catch (e) {
+        results.push("✖ " + desc + " (error: " + e.message + ")");
+      }
+    }
+
+    test("formatNumber groups thousands with spaces", function() {
+      return formatNumber(12345) === "12 345";
+    });
+    test("toNumber parses comma decimals", function() {
+      return toNumber("4,2") === 4.2;
+    });
+    test("Easy missing-side problem generates positive answer", function() {
+      const p = generateMissingSideProblem("easy");
+      return p.correctAnswer > 0;
+    });
+    test("Parallel problem satisfies AD/AB = DE/BC when defined", function() {
+      const p = generateParallelProblem("medium");
+      const L = p.diagram.labels;
+      const AD = toNumber(L.AD);
+      const AB = toNumber(L.AB);
+      const DE = toNumber(L.DE);
+      const BC = toNumber(L.BC);
+      if (AD && AB && DE && BC) {
+        const left = AD / AB;
+        const right = DE / BC;
+        return approxEqual(left, right, 1e-6);
+      }
+      return true;
+    });
+    test("Worksheet generator produces correct count", function() {
+      generateWorksheet(5);
+      const q = worksheetContainer.querySelectorAll(".worksheet-question");
+      return q.length === 5;
+    });
+    test("ApproxEqual treats small difference as equal", function() {
+      return approxEqual(10, 10.03, 0.05);
+    });
+    test("Random difficulty still returns a problem", function() {
+      currentDifficulty = "random";
+      const p = generateProblem();
+      currentDifficulty = "easy";
+      return !!p && typeof p.correctAnswer === "number";
+    });
+    test("Timer toggle off prevents countdown", function() {
+      timerToggle.checked = false;
+      startTimer();
+      const noId = state.timerId === null;
+      return noId;
+    });
+    test("Difficulty buttons set currentDifficulty", function() {
+      currentDifficulty = "easy";
+      document.getElementById("hardBtn").click();
+      return currentDifficulty === "hard";
+    });
+    test("Parallel problem answers are positive", function() {
+      const p = generateParallelProblem("hard");
+      return p.correctAnswer > 0;
+    });
+
+    devPanel.textContent = "Developer tests (read-only)\n" + results.join("\n");
+  }
+
+  // ---------- Event listeners ----------
+  submitBtn.addEventListener("click", handleSubmit);
+  nextBtn.addEventListener("click", function() {
+    loadNewProblem();
+  });
+  answerInput.addEventListener("keydown", function(e) {
+    if (e.key === "Enter") {
+      if (!state.answered) {
+        handleSubmit();
+      } else if (state.lastCorrect && !nextBtn.disabled) {
+        loadNewProblem();
+      }
+    } else if (e.key === "Escape") {
+      answerInput.value = "";
+    }
+  });
+  showStepsBtn.addEventListener("click", showSteps);
+  summaryBtn.addEventListener("click", showSummary);
+
+  timerToggle.addEventListener("change", function() {
+    clearTimer();
+    if (!state.answered) startTimer();
+  });
+  timerDuration.addEventListener("change", function() {
+    clearTimer();
+    if (!state.answered) startTimer();
+  });
+  contrastToggle.addEventListener("change", function() {
+    document.body.classList.toggle("high-contrast", contrastToggle.checked);
+  });
+
+  gameTab.addEventListener("click", function() {
+    gameTab.classList.add("active");
+    worksheetTab.classList.remove("active");
+    gameMode.style.display = "block";
+    worksheetMode.style.display = "none";
+  });
+  worksheetTab.addEventListener("click", function() {
+    gameTab.classList.remove("active");
+    worksheetTab.classList.add("active");
+    gameMode.style.display = "none";
+    worksheetMode.style.display = "block";
+  });
+
+  wsGenerateButtons.forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      const c = parseInt(btn.getAttribute("data-count"), 10);
+      generateWorksheet(c);
+      worksheetReveal(false);
+    });
+  });
+  wsRevealBtn.addEventListener("click", function() { worksheetReveal(true); });
+  wsHideBtn.addEventListener("click", function() { worksheetReveal(false); });
+
+  diffButtons.forEach(function(btn) {
+    btn.addEventListener("click", function() {
+      diffButtons.forEach(function(b) { b.classList.remove("active"); });
+      btn.classList.add("active");
+      currentDifficulty = btn.getAttribute("data-diff");
+      loadNewProblem();
+    });
+  });
+
+  document.getElementById("modeSelect").addEventListener("change", function() {
+    loadNewProblem();
+  });
+
+  // ---------- Init ----------
+  function init() {
+    if (window.location.search.indexOf("dev=1") !== -1) {
+      devPanel.style.display = "block";
+      runDevTests();
+    }
+    loadNewProblem();
+  }
+  init();
+})();
+</script>
+</body>
+</html>
